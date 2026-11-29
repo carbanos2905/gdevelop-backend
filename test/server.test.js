@@ -28,7 +28,7 @@ test('GET /api/projects calls the GitHub REST contents API and lists JSON projec
   const result = await fetch(`${origin}/api/projects`);
   assert.equal(result.status, 200);
   assert.deepEqual(await result.json(), ['Alpha', 'Été']);
-  assert.equal(request.url, 'https://api.github.com/repos/example/projects/contents/');
+  assert.equal(request.url, 'https://api.github.com/repos/example/projects/contents/projects');
   assert.equal(request.options.headers.Authorization, 'Bearer test-token');
   assert.equal(request.options.headers.Accept, 'application/vnd.github+json');
 });
@@ -50,7 +50,7 @@ test('PUT creates a project through the contents API and encodes the project nam
   assert.equal(result.status, 200);
   assert.deepEqual(await result.json(), { id: 'Mon projet', status: 'saved' });
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].url, 'https://api.github.com/repos/example/projects/contents/Mon%20projet.json');
+  assert.equal(calls[0].url, 'https://api.github.com/repos/example/projects/contents/projects/Mon%20projet.json');
   assert.equal(calls[1].options.method, 'PUT');
   const payload = JSON.parse(calls[1].options.body);
   assert.equal(Buffer.from(payload.content, 'base64').toString('utf8'), '{\n  "name": "Mon projet"\n}');

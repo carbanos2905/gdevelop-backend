@@ -37,7 +37,7 @@ function createApp({ fetchImpl = global.fetch, token = process.env.GITHUB_TOKEN,
       error.status = 400;
       throw error;
     }
-    return `${id}.json`;
+    return `projects/${id}.json`;
   };
 
   const requireSuccessful = async response => {
@@ -52,7 +52,7 @@ function createApp({ fetchImpl = global.fetch, token = process.env.GITHUB_TOKEN,
   app.get('/api/status', (_req, res) => res.json({ status: 'OK' }));
 
   app.get('/api/projects', asyncRoute(async (_req, res) => {
-    const response = await requireSuccessful(await fetchImpl(contentsUrl(''), { headers: githubHeaders() }));
+    const response = await requireSuccessful(await fetchImpl(contentsUrl('projects'), { headers: githubHeaders() }));
     const files = await response.json();
     const projects = Array.isArray(files)
       ? files.filter(file => typeof file.name === 'string' && file.name.endsWith('.json'))
