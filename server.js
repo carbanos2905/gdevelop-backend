@@ -96,7 +96,12 @@ function createApp({ fetchImpl = global.fetch, token = process.env.GITHUB_TOKEN,
     console.error('Backend GitHub:', error?.message || error);
     if (res.headersSent) return;
     const status = Number.isInteger(error?.status) ? error.status : 502;
-    res.status(status).json({ error: status === 400 ? 'Identifiant de projet invalide.' : 'Backend GitHub indisponible.' });
+    const message = status === 400
+      ? 'Identifiant de projet invalide.'
+      : status === 404
+        ? 'Projet introuvable.'
+        : 'Backend GitHub indisponible.';
+    res.status(status).json({ error: message });
   });
 
   return app;

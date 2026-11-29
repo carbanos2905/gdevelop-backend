@@ -71,6 +71,18 @@ test('Une erreur réseau est convertie en 502 JSON sans arrêter le serveur', as
   assert.deepEqual(await status.json(), { status: 'OK' });
 });
 
+test('GET d’un projet absent renvoie un 404 JSON explicite', async t => {
+  const app = createApp({
+    token: 'test-token',
+    repo: 'example/projects',
+    fetchImpl: async () => response(404, {}),
+  });
+  const origin = await start(app, t);
+  const result = await fetch(`${origin}/api/projects/inconnu`);
+  assert.equal(result.status, 404);
+  assert.deepEqual(await result.json(), { error: 'Projet introuvable.' });
+});
+
 test('Une configuration GITHUB_REPO invalide est signalée sans requête sortante', async t => {
   let calls = 0;
   const app = createApp({ token: 'test-token', repo: undefined, fetchImpl: async () => { calls++; } });
